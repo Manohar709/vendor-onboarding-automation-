@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<!-- Source of docs/images/hld.png. Render: open in a browser at 1920x1010 (or run docs/diagrams/render.mjs). -->
+<html><head><meta charset="utf-8"><title>VendorGate HLD</title>
+<style>
+  html,body{margin:0;background:#fbfbfd}
+  body{width:1920px;height:1010px;font-family:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;
+       background-image:radial-gradient(#e3e6ee 1.1px,transparent 1.1px);background-size:22px 22px}
+  svg{display:block}
+  .t{font-weight:650;fill:#0f172a}
+  .s{fill:#64748b}
+</style></head>
+<body>
+<svg id="c" width="1920" height="1010" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const svg = document.getElementById('c');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const text = (x, y, str, attrs = {}, parent = svg) => { const t = el('text', { x, y, ...attrs }, parent); t.textContent = str; return t; };
+
+// lucide-style icon paths (24x24)
+const ICONS = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 16 0v1"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  form: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  live: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  case: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M8 5V3h8v2M3 11h18"/>',
+  review: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',
+  api: '<path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/>',
+  upload: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  scan: '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 12h10"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  match: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+  scale: '<path d="M12 3v18M5 21h14M3 7h18"/><path d="m6 7-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',
+  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+};
+const PAL = {
+  blue:   { stroke: '#93c5fd', fill: '#eff6ff', ink: '#2563eb' },
+  violet: { stroke: '#c4b5fd', fill: '#f7f5ff', ink: '#7c3aed' },
+  orange: { stroke: '#fdba74', fill: '#fff8f1', ink: '#ea580c' },
+  green:  { stroke: '#86efac', fill: '#f2fdf5', ink: '#16a34a' },
+  teal:   { stroke: '#5eead4', fill: '#f0fdfa', ink: '#0d9488' },
+  slate:  { stroke: '#cbd5e1', fill: '#f8fafc', ink: '#64748b' },
+  rose:   { stroke: '#fda4af', fill: '#fff1f2', ink: '#e11d48' },
+};
+const defs = el('defs', {});
+defs.innerHTML = `
+  <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity=".08"/></filter>
+  <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker>
+  <marker id="arg" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#94a3b8"/></marker>`;
+
+const layerGroups = el('g', {}), layerEdges = el('g', {}), layerNodes = el('g', {}), layerLabels = el('g', {});
+
+function group(x, y, w, h, label, pal, { dashed = false, icon } = {}) {
+  const p = PAL[pal];
+  el('rect', { x, y, width: w, height: h, rx: 16, fill: p.fill, stroke: p.stroke, 'stroke-width': 1.6, ...(dashed ? { 'stroke-dasharray': '7 6' } : {}) }, layerGroups);
+  const tw = label.length * 7.3 + (icon ? 44 : 24);
+  el('rect', { x: x + 14, y: y - 13, width: tw, height: 26, rx: 7, fill: p.ink }, layerGroups);
+  if (icon) { const g = el('g', { transform: `translate(${x + 21},${y - 8}) scale(.67)`, fill: 'none', stroke: '#fff', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, layerGroups); g.innerHTML = ICONS[icon]; }
+  text(x + (icon ? 44 : 26), y + 4.5, label, { fill: '#fff', 'font-size': 12.5, 'font-weight': 650, 'letter-spacing': '.2' }, layerGroups);
+}
+const nodes = {};
+function node(id, x, y, w, h, title, sub, icon, pal, { dashed = false, faded = false } = {}) {
+  const p = PAL[pal];
+  const g = el('g', { opacity: faded ? .78 : 1 }, layerNodes);
+  el('rect', { x, y, width: w, height: h, rx: 11, fill: '#fff', stroke: dashed ? '#94a3b8' : '#dfe3ea', 'stroke-width': 1.3, filter: 'url(#sh)', ...(dashed ? { 'stroke-dasharray': '6 5' } : {}) }, g);
+  el('rect', { x: x + 12, y: y + 14, width: 34, height: 34, rx: 9, fill: p.fill, stroke: p.stroke }, g);
+  const ig = el('g', { transform: `translate(${x + 18},${y + 20}) scale(.92)`, fill: 'none', stroke: p.ink, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  ig.innerHTML = ICONS[icon];
+  text(x + 58, y + 30, title, { class: 't', 'font-size': 15 }, g);
+  const lines = Array.isArray(sub) ? sub : [sub];
+  lines.forEach((l, i) => text(x + 58, y + 50 + i * 17, l, { class: 's', 'font-size': 12.5 }, g));
+  nodes[id] = { x, y, w, h };
+}
+function chip(id, x, y, w, h, n, title, pal) {
+  const p = PAL[pal];
+  el('rect', { x, y, width: w, height: h, rx: 10, fill: '#fff', stroke: p.stroke, 'stroke-width': 1.4, filter: 'url(#sh)' }, layerNodes);
+  el('circle', { cx: x + 20, cy: y + h / 2, r: 11, fill: p.ink }, layerNodes);
+  text(x + 20, y + h / 2 + 4.3, n, { 'font-size': 12, 'font-weight': 700, fill: '#fff', 'text-anchor': 'middle' }, layerNodes);
+  const parts = title.split('\n');
+  parts.forEach((t, i) => text(x + 38, y + h / 2 + 5 - (parts.length - 1) * 8 + i * 16, t, { class: 't', 'font-size': 13.5 }, layerNodes));
+  nodes[id] = { x, y, w, h };
+}
+// orthogonal edge with rounded corners through waypoints
+function edge(pts, { label, at = 0.5, dashed = false, grey = false, both = false, lx, ly } = {}) {
+  const r = 10;
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i - 1], [cx, cy] = pts[i], [nx, ny] = pts[i + 1];
+    const d1 = Math.hypot(cx - px, cy - py), d2 = Math.hypot(nx - cx, ny - cy);
+    const rr = Math.min(r, d1 / 2, d2 / 2);
+    const ax = cx - (cx - px) / d1 * rr, ay = cy - (cy - py) / d1 * rr;
+    const bx = cx + (nx - cx) / d2 * rr, by = cy + (ny - cy) / d2 * rr;
+    d += ` L${ax},${ay} Q${cx},${cy} ${bx},${by}`;
+  }
+  d += ` L${pts.at(-1)[0]},${pts.at(-1)[1]}`;
+  el('path', { d, fill: 'none', stroke: grey ? '#94a3b8' : '#64748b', 'stroke-width': 1.7, 'marker-end': grey ? 'url(#arg)' : 'url(#ar)', ...(both ? { 'marker-start': grey ? 'url(#arg)' : 'url(#ar)' } : {}), ...(dashed ? { 'stroke-dasharray': '6 5' } : {}) }, layerEdges);
+  if (label) {
+    let x = lx, y = ly;
+    if (x == null) { // midpoint of longest segment
+      let best = 0, bi = 0;
+      for (let i = 0; i < pts.length - 1; i++) { const L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); if (L > best) { best = L; bi = i; } }
+      x = pts[bi][0] + (pts[bi + 1][0] - pts[bi][0]) * at; y = pts[bi][1] + (pts[bi + 1][1] - pts[bi][1]) * at;
+    }
+    const w = label.length * 6.55 + 18;
+    el('rect', { x: x - w / 2, y: y - 11, width: w, height: 22, rx: 11, fill: '#fff', stroke: grey ? '#cbd5e1' : '#cfd6e0' }, layerLabels);
+    text(x, y + 4.2, label, { 'font-size': 11.5, fill: grey ? '#64748b' : '#334155', 'text-anchor': 'middle', 'font-weight': 550 }, layerLabels);
+  }
+}
+
+// ---------------------------------------------------------------- title
+text(40, 52, 'VendorGate — high-level architecture', { class: 't', 'font-size': 26, 'letter-spacing': '-.3' });
+text(40, 80, 'Modular monolith · deterministic decision engine · optional, fenced-in LLM · every stage persisted and audited', { class: 's', 'font-size': 14.5 });
+
+// ---------------------------------------------------------------- actors
+node('vendor', 36, 196, 220, 86, 'Vendor', ['Submits details +', '3 documents'], 'user', 'rose');
+node('rev', 36, 470, 220, 86, 'Procurement', ['reviewer — reads cases,', 'records actions'], 'shield', 'rose');
+
+// ---------------------------------------------------------------- frontend
+group(296, 124, 330, 742, 'WEB APP · NEXT.JS 16 · REACT 19', 'blue');
+const fe = [
+  ['form', 'Submission form', ['Fields + uploads, inline hints'], 'form'],
+  ['live', 'Live run view', ['9 stages streamed via SSE'], 'live'],
+  ['case', 'Case details', ['Decision, reasons, field', 'comparison, extraction'], 'case'],
+  ['review', 'Reviewer workflow', ['Notes & actions — never', 'overwrite the decision'], 'review'],
+  ['dash', 'Overview & history', ['KPIs, status mix, top issues'], 'chart'],
+  ['policy', 'Policy & scenarios', ['Rule catalogue, demo vendors'], 'book'],
+];
+fe.forEach(([id, t, s, ic], i) => node(id, 316, 168 + i * 112, 290, s.length > 1 ? 88 : 76, t, s, ic, 'blue'));
+
+// ---------------------------------------------------------------- backend
+group(676, 124, 846, 742, 'API · FASTAPI MODULAR MONOLITH (PYTHON)', 'violet');
+node('api', 696, 168, 400, 80, 'REST + SSE API', ['pydantic validation · PAN, GSTIN, account masked on output'], 'api', 'violet');
+node('guard', 1112, 168, 390, 80, 'Upload guard', ['type from magic bytes · size cap · safe generated names'], 'upload', 'violet');
+
+group(696, 286, 806, 318, 'PIPELINE RUNNER · BACKGROUND TASK · 9 STAGES', 'orange');
+const CW = 142, GAP = 17, X0 = 714;
+const st1 = [['1', 'Intake'], ['2', 'Document\nchecks'], ['3', 'Extraction\n/ OCR'], ['4', 'Field\nvalidation'], ['5', 'Cross-\ndocument']];
+const st2 = [['6', 'Duplicates'], ['7', 'Decision\nengine'], ['8', 'Explanation'], ['9', 'Save']];
+st1.forEach(([n, t], i) => chip('s' + n, X0 + i * (CW + GAP), 322, CW, 60, n, t, 'orange'));
+st2.forEach(([n, t], i) => chip('s' + n, X0 + i * (CW + GAP), 426, CW, 60, n, t, 'orange'));
+for (let i = 0; i < 4; i++) edge([[X0 + i * (CW + GAP) + CW, 352], [X0 + (i + 1) * (CW + GAP), 352]]);
+for (let i = 0; i < 3; i++) edge([[X0 + i * (CW + GAP) + CW, 456], [X0 + (i + 1) * (CW + GAP), 456]]);
+edge([[X0 + 4 * (CW + GAP) + CW / 2, 382], [X0 + 4 * (CW + GAP) + CW / 2, 404], [X0 + CW / 2, 404], [X0 + CW / 2, 426]]);
+node('recover', X0 + 4 * (CW + GAP), 426, CW, 60, 'Recovery', [''], 'clock', 'slate');
+nodes.recover && 0;
+text(X0, 522, 'Each stage is committed to run_steps as it runs — that one table feeds the live view, the dashboard and the audit trail.', { class: 's', 'font-size': 12.8 });
+text(X0, 542, 'Exceptions are contained per stage: SYSTEM_ERROR → manual review. A case can never be auto-approved after an error.', { class: 's', 'font-size': 12.8 });
+text(X0, 562, 'Interrupted runs (server restart) are recovered at startup and routed to manual review.', { class: 's', 'font-size': 12.8 });
+
+group(696, 640, 806, 206, 'ENGINES & RULES · PURE, DETERMINISTIC FUNCTIONS', 'green');
+const RW = 190, RG = 15.3;
+[['ext', 'Text extraction', ['PyMuPDF text layer;', 'RapidOCR fallback', 'with confidence'], 'scan'],
+ ['val', 'Validators', ['GSTIN checksum, PAN,', 'CIN, IFSC, PIN,', 'GSTIN ⊃ PAN'], 'check'],
+ ['norm', 'Name & address', ['"Pvt Ltd" ≡ "Private', 'Limited", OCR spacing,', 'similarity score'], 'match'],
+ ['pol', 'Policy & decision', ['34 checks, each with', 'an outcome; rules', 'R1 → R4 in order'], 'scale'],
+].forEach(([id, t, s, ic], i) => node(id, 712 + i * (RW + RG), 680, RW, 146, t, s, ic, 'green'));
+
+// ---------------------------------------------------------------- right column
+group(1570, 124, 316, 438, 'PERSISTENCE', 'teal');
+node('fs', 1588, 168, 280, 80, 'Document storage', ['storage/<case>/ · never executed'], 'folder', 'teal');
+node('db', 1588, 286, 280, 80, 'SQL database', ['SQLite default · PostgreSQL'], 'db', 'teal');
+const tb = el('g', {}, layerNodes);
+el('rect', { x: 1588, y: 384, width: 280, height: 158, rx: 11, fill: '#fff', stroke: '#dfe3ea', filter: 'url(#sh)' }, tb);
+text(1604, 408, 'TABLES', { 'font-size': 11, 'font-weight': 700, fill: '#0d9488', 'letter-spacing': '.8' }, tb);
+['cases · documents', 'extracted_fields (provenance)', 'checks · run_steps', 'audit_events · reviews', 'vendor_master'].forEach((l, i) =>
+  text(1604, 432 + i * 22, l, { 'font-size': 13, fill: '#334155', 'font-family': 'Cascadia Mono, Consolas, monospace' }, tb));
+
+group(1570, 598, 316, 122, 'OPTIONAL', 'slate', { dashed: true });
+node('llm', 1588, 628, 280, 76, 'Gemini LLM', ['rephrases text only · guardrailed'], 'spark', 'slate', { dashed: true });
+
+group(1570, 756, 316, 110, 'NOT INTEGRATED (FUTURE)', 'slate', { dashed: true });
+node('ext2', 1588, 784, 280, 68, 'External verification', ['GST portal · MCA · penny-drop'], 'globe', 'slate', { dashed: true, faded: true });
+
+// ---------------------------------------------------------------- edges
+edge([[256, 239], [284, 239], [284, 206], [316, 206]], { label: 'HTTPS', lx: 284, ly: 222 });
+edge([[256, 513], [286, 513], [286, 427], [316, 427]]);
+edge([[286, 513], [286, 539], [316, 539]]);
+edge([[286, 513], [286, 638], [316, 638]]);
+
+edge([[606, 206], [696, 206]], { label: 'multipart', lx: 651, ly: 206 });
+edge([[696, 232], [654, 232], [654, 318], [606, 318]], { label: 'SSE', lx: 654, ly: 275 });
+edge([[654, 318], [654, 427], [606, 427]]);
+edge([[654, 427], [654, 539], [606, 539]], { label: 'JSON', lx: 654, ly: 484 });
+edge([[654, 539], [654, 638], [606, 638]]);
+
+edge([[1096, 208], [1112, 208]]);
+edge([[1502, 208], [1588, 208]], { label: 'write', lx: 1545, ly: 208 });
+edge([[1078, 248], [1078, 286]], { label: 'schedules run', lx: 1146, ly: 267 });
+edge([[1502, 326], [1588, 326]], { label: 'commits', lx: 1545, ly: 326 });
+edge([[1099, 604], [1099, 640]], { label: 'stages call pure functions', lx: 1220, ly: 622, both: true });
+edge([[X0 + 2 * (CW + GAP) + CW / 2, 486], [X0 + 2 * (CW + GAP) + CW / 2, 500], [1545, 500], [1545, 666], [1588, 666]], { dashed: true, label: 'masked facts', lx: 1545, ly: 548 });
+edge([[1502, 818], [1588, 818]], { dashed: true, grey: true, label: 'planned', lx: 1545, ly: 818 });
+
+// ---------------------------------------------------------------- legend
+const L = el('g', {});
+const ly = 930;
+el('rect', { x: 36, y: ly - 32, width: 1850, height: 76, rx: 14, fill: '#fff', stroke: '#e2e8f0' }, L);
+text(60, ly - 4, 'DECISION ORDER', { 'font-size': 11, 'font-weight': 700, fill: '#64748b', 'letter-spacing': '.8' }, L);
+const outs = [['R1', 'Rejected', 'hard identity / fraud conflict', '#dc3c3d', '#fff'], ['R2', 'Pending · vendor', 'vendor can fix it', '#fbb315', '#111'],
+              ['R3', 'Pending · review', 'a human must judge', '#f18a59', '#111'], ['R4', 'Approved', 'nothing blocking', '#0aac23', '#fff']];
+let ox = 60;
+outs.forEach(([r, l, d, bg, fg], i) => {
+  text(ox, ly + 22, r, { 'font-size': 12.5, 'font-weight': 700, fill: '#334155' }, L);
+  const w = l.length * 7.4 + 22;
+  el('rect', { x: ox + 26, y: ly + 7, width: w, height: 22, rx: 11, fill: bg }, L);
+  text(ox + 26 + w / 2, ly + 22.5, l, { 'font-size': 12, 'font-weight': 650, fill: fg, 'text-anchor': 'middle' }, L);
+  text(ox + 34 + w, ly + 22.5, d, { 'font-size': 12.5, fill: '#64748b' }, L);
+  ox += 34 + w + d.length * 6.6 + 34;
+  if (i < 3) text(ox - 24, ly + 22.5, '→', { 'font-size': 14, fill: '#94a3b8' }, L);
+});
+const kx = 1290;
+text(kx, ly - 4, 'LEGEND', { 'font-size': 11, 'font-weight': 700, fill: '#64748b', 'letter-spacing': '.8' }, L);
+el('path', { d: `M${kx} ${ly + 18}h40`, stroke: '#64748b', 'stroke-width': 1.7, 'marker-end': 'url(#ar)' }, L);
+text(kx + 50, ly + 22.5, 'data flow', { 'font-size': 12.5, fill: '#475569' }, L);
+el('path', { d: `M${kx + 130} ${ly + 18}h40`, stroke: '#64748b', 'stroke-width': 1.7, 'stroke-dasharray': '6 5', 'marker-end': 'url(#ar)' }, L);
+text(kx + 180, ly + 22.5, 'optional (off without a key)', { 'font-size': 12.5, fill: '#475569' }, L);
+el('path', { d: `M${kx + 360} ${ly + 18}h40`, stroke: '#94a3b8', 'stroke-width': 1.7, 'stroke-dasharray': '6 5', 'marker-end': 'url(#arg)' }, L);
+text(kx + 410, ly + 22.5, 'not built yet', { 'font-size': 12.5, fill: '#475569' }, L);
+</script>
+</body></html>

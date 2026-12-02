@@ -1,0 +1,77 @@
+// VendorGate — high-level architecture (Eraser.io "cloud architecture" diagram-as-code)
+// Paste into a new Eraser diagram (Diagram type: Cloud architecture).
+// The README image docs/images/hld.png is rendered from docs/diagrams/hld.html; this file is the same design for Eraser.
+
+title VendorGate — high-level architecture
+direction right
+
+// Actors
+Vendor [icon: user, color: red]
+Procurement reviewer [icon: shield, color: red]
+
+Web app Nextjs 16 React 19 [color: blue] {
+  Submission form [icon: file-text]
+  Live run view [icon: activity]
+  Case details [icon: briefcase]
+  Reviewer workflow [icon: edit]
+  Overview and history [icon: bar-chart-2]
+  Policy and scenarios [icon: book]
+}
+
+API FastAPI modular monolith [color: purple] {
+  REST and SSE API [icon: code]
+  Upload guard [icon: upload]
+
+  Pipeline runner 9 stages [color: orange] {
+    1 Intake [icon: inbox]
+    2 Document checks [icon: file]
+    3 Extraction OCR [icon: maximize]
+    4 Field validation [icon: check-square]
+    5 Cross document [icon: shuffle]
+    6 Duplicates [icon: copy]
+    7 Decision engine [icon: git-branch]
+    8 Explanation [icon: message-square]
+    9 Save [icon: save]
+  }
+
+  Engines and rules deterministic [color: green] {
+    Text extraction PyMuPDF RapidOCR [icon: scan]
+    Validators GSTIN PAN CIN IFSC [icon: check-circle]
+    Name and address matching [icon: repeat]
+    Policy 34 checks R1 to R4 [icon: sliders]
+  }
+}
+
+Persistence [color: teal] {
+  Document storage [icon: folder]
+  SQL database SQLite or PostgreSQL [icon: database]
+}
+
+Optional [color: gray] {
+  Gemini LLM rephrase only [icon: star]
+}
+
+Not integrated future [color: gray] {
+  GST portal MCA bank penny drop [icon: globe]
+}
+
+// Flows
+Vendor > Submission form: HTTPS
+Procurement reviewer > Case details
+Procurement reviewer > Reviewer workflow
+Procurement reviewer > Overview and history
+Submission form > REST and SSE API: multipart upload
+REST and SSE API > Live run view: SSE progress
+REST and SSE API <> Case details: JSON, identifiers masked
+REST and SSE API > Upload guard
+Upload guard > Document storage: safe write
+REST and SSE API > 1 Intake: schedules background run
+1 Intake > 2 Document checks > 3 Extraction OCR > 4 Field validation > 5 Cross document
+5 Cross document > 6 Duplicates > 7 Decision engine > 8 Explanation > 9 Save
+3 Extraction OCR > Text extraction PyMuPDF RapidOCR
+4 Field validation > Validators GSTIN PAN CIN IFSC
+5 Cross document > Name and address matching
+7 Decision engine > Policy 34 checks R1 to R4
+Pipeline runner 9 stages > SQL database SQLite or PostgreSQL: per-stage commit
+8 Explanation --> Gemini LLM rephrase only: masked facts, optional
+Engines and rules deterministic --> GST portal MCA bank penny drop: planned
