@@ -1,0 +1,17 @@
+# Web/API
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+python-multipart
+# Persistence (SQLite by default, PostgreSQL via DATABASE_URL)
+SQLAlchemy==2.0.58
+psycopg[binary]==3.3.9
+# Documents: PDF text layer, PDF rendering, synthetic document generation, images
+pymupdf==1.28.2
+reportlab==5.1.0
+pillow==12.3.0
+# OCR for scanned PDFs / images (ONNX runtime, no system Tesseract needed)
+rapidocr-onnxruntime==1.4.4
+# HTTP client for the optional Gemini call; also used by FastAPI TestClient
+httpx==0.29.0
+# Tests
+pytest==9.1.1   # 9.2.0 crashes with an INTERNALERROR on Python 3.10

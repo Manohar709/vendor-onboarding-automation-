@@ -1,0 +1,38 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# runtime data
+backend/storage/
+backend/*.db
+demo-documents/
+
+# node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+
+# sensitive files
+*credentials*.json
+*service-account*.json
+*.pem
+*.key
+
+# local system files
+.DS_Store
+Thumbs.db
+
+# original case study document
+ASA Case Study*
+# demo video
+demo-video/
